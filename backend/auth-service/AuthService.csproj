@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <ItemGroup>
+    <ProjectReference Include="..\shared\Ecommerce.Shared\Ecommerce.Shared.csproj" />
+  </ItemGroup>
+</Project>
+

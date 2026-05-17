@@ -1,0 +1,9 @@
+frontend/node_modules
+frontend/dist
+frontend/ng-serve*.log
+**/bin
+**/obj
+.git
+.github
+docs
+tests/load

@@ -1,0 +1,119 @@
+{
+  "info": {
+    "name": "Ecommerce Platform Smoke Tests",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080" },
+    { "key": "token", "value": "" },
+    { "key": "orderId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Login",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/auth/login",
+        "body": { "mode": "raw", "raw": "{\"email\":\"demo@customer.local\",\"password\":\"local-demo-password\"}" }
+      },
+      "event": [{
+        "listen": "test",
+        "script": {
+          "exec": [
+            "pm.test('login succeeds', () => pm.response.to.have.status(200));",
+            "pm.collectionVariables.set('token', pm.response.json().data.accessToken);"
+          ],
+          "type": "text/javascript"
+        }
+      }]
+    },
+    {
+      "name": "Product catalog",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/products/catalog"
+      },
+      "event": [{
+        "listen": "test",
+        "script": {
+          "exec": [
+            "pm.test('catalog succeeds', () => pm.response.to.have.status(200));",
+            "pm.test('catalog has products', () => pm.expect(pm.response.json().data.length).to.be.above(0));"
+          ],
+          "type": "text/javascript"
+        }
+      }]
+    },
+    {
+      "name": "Create order",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{token}}" }
+        ],
+        "url": "{{baseUrl}}/orders/orders",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"customerId\":\"aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa\",\"currency\":\"USD\",\"items\":[{\"productId\":\"11111111-1111-1111-1111-111111111111\",\"quantity\":1,\"unitPrice\":199.99}]}"
+        }
+      },
+      "event": [{
+        "listen": "test",
+        "script": {
+          "exec": [
+            "pm.test('order created', () => pm.response.to.have.status(201));",
+            "pm.collectionVariables.set('orderId', pm.response.json().data.id);"
+          ],
+          "type": "text/javascript"
+        }
+      }]
+    },
+    {
+      "name": "Authorize payment",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{token}}" }
+        ],
+        "url": "{{baseUrl}}/payments/authorize",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"orderId\":\"{{orderId}}\",\"amount\":199.99,\"currency\":\"USD\",\"provider\":\"sandbox\",\"paymentToken\":\"tok_test\"}"
+        }
+      },
+      "event": [{
+        "listen": "test",
+        "script": {
+          "exec": ["pm.test('payment authorized', () => pm.response.to.have.status(200));"],
+          "type": "text/javascript"
+        }
+      }]
+    },
+    {
+      "name": "Create shipment",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{token}}" }
+        ],
+        "url": "{{baseUrl}}/shipping/shipments",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"orderId\":\"{{orderId}}\",\"provider\":\"sandbox\",\"destinationCountry\":\"US\",\"postalCode\":\"10001\"}"
+        }
+      },
+      "event": [{
+        "listen": "test",
+        "script": {
+          "exec": ["pm.test('shipment created', () => pm.response.to.have.status(201));"],
+          "type": "text/javascript"
+        }
+      }]
+    }
+  ]
+}
+
